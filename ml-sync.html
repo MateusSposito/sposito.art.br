@@ -1,281 +1,165 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sposito Art Sync — Integração Interna Mercado Livre</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#f5f0e8">
+  <meta name="description" content="Apresentação técnica do Sposito Art Sync, projeto privado de integração somente leitura entre a conta de vendedor do Mercado Livre e uma planilha privada da Sposito Art.">
+  <title>Sposito Art Sync — Integração privada</title>
   <style>
     :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #1c2430;
-      --muted: #5a6577;
-      --accent: #2d3277;
-      --accent-soft: #eef0fa;
-      --yellow: #ffe600;
-      --border: #e3e7ed;
-      --green: #0f766e;
-      --green-soft: #e6f6f4;
+      color-scheme: light;
+      --paper: #f5f0e8;
+      --card: #fffdf9;
+      --ink: #302820;
+      --muted: #70665b;
+      --line: #e5dbce;
+      --accent: #805638;
+      --accent-soft: #efe4d7;
+      --olive: #65715b;
+      --shadow: 0 14px 40px rgba(60, 43, 28, .08);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
     }
-    header {
-      background: linear-gradient(135deg, #1f2559 0%, #2d3277 100%);
-      color: #fff;
-      padding: 40px 20px 36px;
-      border-bottom: 4px solid var(--yellow);
+    a { color: var(--accent); text-underline-offset: 3px; }
+    .wrap { width: min(920px, calc(100% - 36px)); margin: 0 auto; }
+    header { padding: 56px 0 30px; }
+    .brand { color: var(--accent); font-family: Georgia, serif; font-size: 19px; letter-spacing: .02em; }
+    .eyebrow { margin: 28px 0 8px; color: var(--olive); font-size: 12px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 7vw, 62px); font-weight: 500; letter-spacing: -.035em; line-height: 1.05; }
+    .lead { max-width: 710px; margin: 20px 0 0; color: var(--muted); font-size: 18px; }
+    .status {
+      display: inline-flex; align-items: center; gap: 9px; margin-top: 24px; padding: 8px 13px;
+      border: 1px solid #d8c8b7; border-radius: 999px; background: var(--accent-soft);
+      color: #67472f; font-size: 13px; font-weight: 700;
     }
-    .wrap {
-      max-width: 860px;
-      margin: 0 auto;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(255, 230, 0, 0.18);
-      color: #ffe600;
-      border: 1px solid rgba(255, 230, 0, 0.45);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 30px;
-      letter-spacing: -0.02em;
-    }
-    header p {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.88);
-      max-width: 660px;
-      font-size: 15px;
-    }
-    main {
-      padding: 28px 20px 56px;
-    }
-    section.card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px 24px;
-      margin-bottom: 18px;
-      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-    }
-    h2 {
-      margin: 0 0 12px;
-      font-size: 18px;
-      color: var(--accent);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .pill-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-    .pill-box strong {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .flow {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .step {
-      flex: 1 1 200px;
-      background: var(--accent-soft);
-      border: 1px solid #d2d7f0;
-      border-radius: 10px;
-      padding: 14px;
-      font-size: 14px;
-    }
-    .step strong {
-      display: block;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-    .arrow {
-      font-weight: 700;
-      color: var(--muted);
-      font-size: 18px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    code {
-      background: #f1f4f8;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 13px;
-    }
-    .ok {
-      display: inline-block;
-      background: var(--green-soft);
-      color: var(--green);
-      font-weight: 600;
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    ul {
-      margin: 0;
-      padding-left: 18px;
-    }
-    li { margin-bottom: 6px; }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      padding-top: 8px;
-    }
-    @media (max-width: 640px) {
-      .arrow { display: none; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #b27b43; }
+    main { padding: 12px 0 60px; }
+    section { margin: 18px 0; padding: 28px clamp(20px, 4vw, 36px); border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+    h2 { margin: 0 0 12px; font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; letter-spacing: -.02em; }
+    h3 { margin: 0 0 6px; font-size: 15px; }
+    p { margin: 10px 0; }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+    .step { padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: #fcf9f4; }
+    .num { display: inline-grid; width: 27px; height: 27px; place-items: center; margin-bottom: 10px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; }
+    .step p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+    .table-wrap { overflow-x: auto; margin-top: 15px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }
+    td:first-child { min-width: 145px; font-weight: 700; }
+    .note { margin-top: 17px; padding: 14px 16px; border-left: 3px solid var(--accent); border-radius: 0 9px 9px 0; background: #f8f2eb; color: #5d5146; font-size: 14px; }
+    ul { margin: 12px 0 0; padding-left: 21px; }
+    li { margin: 7px 0; }
+    .contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .contact p { margin: 0; }
+    footer { padding: 0 0 34px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 700px) {
+      header { padding-top: 38px; }
+      .grid { grid-template-columns: 1fr; }
+      section { border-radius: 14px; }
+      .lead { font-size: 16px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <span class="badge">Integração Privada · Somente Leitura</span>
-      <h1>Sposito Art Sync</h1>
-      <p>Aplicação interna desenvolvida para uso exclusivo do titular da conta de vendedor no Mercado Livre, com foco em consulta de métricas, pedidos, anúncios e perguntas para acompanhamento operacional em planilha privada no Google Sheets.</p>
-    </div>
+  <header class="wrap">
+    <div class="brand">Sposito Art</div>
+    <p class="eyebrow">Integração privada · Projeto em preparação</p>
+    <h1>Sposito Art Sync</h1>
+    <p class="lead">Projeto de integração para organizar informações da própria conta de vendedor do Mercado Livre em uma planilha privada, facilitando o acompanhamento operacional e a análise do negócio.</p>
+    <div class="status">Em desenvolvimento — ainda não operacional</div>
   </header>
 
-  <main>
-    <div class="wrap">
-      <section class="card">
-        <h2>Resumo da Aplicação</h2>
-        <div class="grid">
-          <div class="pill-box">
-            <strong>Finalidade</strong>
-            Consulta de métricas, relatórios e acompanhamento operacional interno.
-          </div>
-          <div class="pill-box">
-            <strong>Público / Usuários</strong>
-            1 usuário (uso exclusivo do próprio titular da conta). Não atende terceiros.
-          </div>
-          <div class="pill-box">
-            <strong>Escopos OAuth 2.0</strong>
-            <code>read</code> e <code>offline_access</code> (sem escopos de escrita ou Mercado Pago).
-          </div>
-          <div class="pill-box">
-            <strong>Status de Acesso</strong>
-            <span class="ok">Somente leitura</span>
-          </div>
-        </div>
-      </section>
+  <main class="wrap">
+    <section aria-labelledby="finalidade">
+      <h2 id="finalidade">Finalidade da aplicação</h2>
+      <p>O Sposito Art Sync está sendo preparado para uso exclusivo do titular da conta de vendedor da Sposito Art. A proposta é consultar informações disponibilizadas pela API oficial do Mercado Livre e organizá-las em uma planilha privada do Google Sheets.</p>
+      <p class="muted">Não é um serviço oferecido a outros vendedores, não é uma ferramenta pública e não realiza operações em nome de terceiros.</p>
+    </section>
 
-      <section class="card">
-        <h2>Como Funciona (Arquitetura)</h2>
-        <div class="flow">
-          <div class="step">
-            <strong>1. API Oficial do Mercado Livre</strong>
-            Autenticação via OAuth 2.0 realizada pelo titular da conta com acesso somente leitura.
-          </div>
-          <div class="arrow">→</div>
-          <div class="step">
-            <strong>2. Google Apps Script (Privado)</strong>
-            Executa rotina agendada na conta Google do titular para sincronizar dados e renovar tokens com segurança.
-          </div>
-          <div class="arrow">→</div>
-          <div class="step">
-            <strong>3. Google Sheets (Privado)</strong>
-            Armazena as tabelas consolidadas (Resumo, Pedidos, Anúncios e Perguntas) para análise interna.
-          </div>
+    <section aria-labelledby="funcionamento">
+      <h2 id="funcionamento">Funcionamento previsto</h2>
+      <div class="grid">
+        <div class="step">
+          <span class="num">1</span>
+          <h3>Mercado Livre</h3>
+          <p>O titular autorizará o acesso por OAuth 2.0, diretamente no ambiente oficial do Mercado Livre.</p>
         </div>
-      </section>
+        <div class="step">
+          <span class="num">2</span>
+          <h3>Google Apps Script</h3>
+          <p>Um script privado deverá consultar os dados autorizados e organizar a atualização da planilha.</p>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <h3>Google Sheets</h3>
+          <p>As informações selecionadas serão consolidadas em uma planilha privada, acessível ao titular.</p>
+        </div>
+      </div>
+      <div class="note"><strong>Estado atual:</strong> esta página é uma apresentação do projeto. A aplicação ainda está em preparação; a autorização, a integração com a API e as rotinas automáticas não estão ativas. Nenhum dado da conta é consultado por esta página.</div>
+    </section>
 
-      <section class="card">
-        <h2>Dados e Endpoints Consultados</h2>
+    <section aria-labelledby="dados">
+      <h2 id="dados">Informações que poderão ser consultadas</h2>
+      <p class="muted">Os grupos abaixo representam o escopo pretendido. A disponibilidade efetiva de cada informação dependerá dos recursos oferecidos pela API, das permissões concedidas à aplicação e da validação técnica durante o desenvolvimento.</p>
+      <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Recurso</th>
-              <th>Endpoint (GET)</th>
-              <th>Finalidade</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Grupo de dados</th><th>Uso pretendido</th><th>Situação</th></tr></thead>
           <tbody>
-            <tr>
-              <td>Perfil do vendedor</td>
-              <td><code>/users/me</code></td>
-              <td>Identificar o ID e apelido da conta na aba de resumo.</td>
-            </tr>
-            <tr>
-              <td>Pedidos</td>
-              <td><code>/orders/search</code></td>
-              <td>Acompanhar status, data, itens, valores brutos, tarifas e envio.</td>
-            </tr>
-            <tr>
-              <td>Anúncios</td>
-              <td><code>/users/{id}/items/search</code> e <code>/items</code></td>
-              <td>Consultar títulos, status, preços, estoque disponível e SKU.</td>
-            </tr>
-            <tr>
-              <td>Perguntas</td>
-              <td><code>/questions/search</code></td>
-              <td>Monitorar perguntas pendentes e histórico de respostas.</td>
-            </tr>
+            <tr><td>Conta do vendedor</td><td>Identificação da conta autorizada e informações básicas necessárias à integração.</td><td>A validar</td></tr>
+            <tr><td>Pedidos e vendas</td><td>Acompanhamento de pedidos, itens, valores e estados disponibilizados pela API.</td><td>A validar</td></tr>
+            <tr><td>Anúncios</td><td>Consulta de anúncios, títulos, preços, situação e informações de estoque disponibilizadas.</td><td>A validar</td></tr>
+            <tr><td>Perguntas</td><td>Consulta de perguntas recebidas para acompanhamento pelo próprio vendedor.</td><td>A validar</td></tr>
+            <tr><td>Métricas de negócio</td><td>Consulta de indicadores de desempenho, caso haja endpoint e autorização compatíveis.</td><td>A validar</td></tr>
+            <tr><td>Tarifas e faturamento</td><td>Consulta de cobranças e tarifas, somente para os dados efetivamente expostos pela API.</td><td>A validar</td></tr>
           </tbody>
         </table>
-      </section>
+      </div>
+    </section>
 
-      <section class="card">
-        <h2>Segurança, Privacidade e Conformidade</h2>
-        <ul>
-          <li><strong>Sem escrita nem transações:</strong> a aplicação não cria, edita ou exclui anúncios, não responde compradores automaticamente e não executa operações financeiras.</li>
-          <li><strong>Sem escopos do Mercado Pago:</strong> separação completa entre dados operacionais de vendas e recursos financeiros (<code>urn:mp</code> não utilizado).</li>
-          <li><strong>Proteção de credenciais:</strong> <code>client_id</code>, <code>client_secret</code>, <code>access_token</code> e <code>refresh_token</code> ficam armazenados exclusivamente nas <em>Script Properties</em> privadas do Google Apps Script — nunca expostos em células da planilha ou em código público.</li>
-          <li><strong>Renovação segura de tokens:</strong> o fluxo utiliza trava de execução (<code>LockService</code>) para renovar o <code>refresh_token</code> de uso único sem concorrência.</li>
-          <li><strong>Controle do titular:</strong> o acesso pode ser revogado imediatamente a qualquer momento pelo painel de segurança do Mercado Livre.</li>
-        </ul>
-      </section>
+    <section aria-labelledby="acesso">
+      <h2 id="acesso">Acesso e limites</h2>
+      <ul>
+        <li><strong>Uso individual:</strong> acesso destinado exclusivamente ao titular da conta de vendedor da Sposito Art.</li>
+        <li><strong>Somente leitura:</strong> a integração será projetada para consultar dados, sem criar, editar ou excluir anúncios ou pedidos.</li>
+        <li><strong>Sem atendimento automático:</strong> não responderá perguntas nem enviará mensagens a compradores.</li>
+        <li><strong>Sem operações financeiras:</strong> não realizará pagamentos, movimentações ou transações no Mercado Pago.</li>
+        <li><strong>Sem acesso de terceiros:</strong> não haverá serviço de consulta para outras contas de vendedores.</li>
+      </ul>
+    </section>
 
-      <section class="card">
-        <h2>Contato do Responsável</h2>
-        <p style="margin:0;">Sposito Art · Uso interno do titular · <a href="mailto:mateus@sposito.art.br">mateus@sposito.art.br</a> · <a href="https://sposito.art.br" target="_blank" rel="noopener noreferrer">sposito.art.br</a></p>
-      </section>
+    <section aria-labelledby="seguranca">
+      <h2 id="seguranca">Privacidade e segurança</h2>
+      <p>A autorização deverá ser feita pelo próprio titular, no fluxo oficial do Mercado Livre, sem compartilhar a senha da conta com esta aplicação.</p>
+      <p>Antes de entrar em operação, o projeto deverá implementar armazenamento de credenciais em propriedades privadas do Google Apps Script, manter tokens fora da planilha e do repositório público, restringir o compartilhamento da planilha e tratar a renovação de tokens de forma segura.</p>
+      <p class="muted">Essas são medidas previstas para a implementação. Elas não devem ser interpretadas como funcionalidades já implantadas ou como uma certificação de segurança concluída.</p>
+      <p>O titular poderá revogar a autorização pelos mecanismos disponibilizados pelo próprio Mercado Livre.</p>
+    </section>
 
-      <footer>
-        Página informativa para revisão técnica de aplicação no Mercado Livre Developers.
-      </footer>
-    </div>
+    <section aria-labelledby="responsavel">
+      <div class="contact">
+        <div>
+          <h2 id="responsavel">Responsável</h2>
+          <p><strong>Sposito Art</strong> · Projeto privado de uso interno</p>
+          <p class="muted"><a href="mailto:mateus@sposito.art.br">mateus@sposito.art.br</a> · <a href="https://sposito.art.br/">sposito.art.br</a></p>
+        </div>
+        <div class="brand" aria-label="Sposito Art">Sposito Art</div>
+      </div>
+    </section>
   </main>
+
+  <footer class="wrap">
+    Esta página é informativa e descreve o escopo pretendido do projeto. Não é uma página oficial do Mercado Livre nem representa endosso ou certificação da plataforma.
+  </footer>
 </body>
 </html>
